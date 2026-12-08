@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>코드 따라잡기</title>
+<style>
+  body { font-family: "맑은 고딕", sans-serif; font-size: 13px; margin: 0; padding: 12px; background: #1f1f1f; color: #e8e8e8; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  #server { font-size: 11px; color: #999; margin-bottom: 10px; }
+  #server.ok { color: #7fd69a; } #server.bad { color: #f88; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button { flex: 1; padding: 8px; border: 1px solid #444; background: #2a2a2a; color: #ccc; border-radius: 6px; cursor: pointer; font: inherit; }
+  .tabs button.on { background: #3b5bdb; border-color: #3b5bdb; color: #fff; }
+  textarea { width: 100%; box-sizing: border-box; height: 110px; background: #111; color: #e8e8e8; border: 1px solid #444; border-radius: 6px; padding: 8px; font-family: Consolas, monospace; font-size: 12px; }
+  .row { display: flex; gap: 6px; margin: 8px 0; }
+  .row button { flex: 1; padding: 8px; border: 1px solid #555; background: #2a2a2a; color: #e8e8e8; border-radius: 6px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #333; }
+  .hint { color: #999; font-size: 11px; margin: 4px 0 8px; }
+  .card { border: 1px solid #444; border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: #262626; }
+  .label { font-size: 11px; color: #9aa; }
+  .title { font-weight: bold; margin: 2px 0 6px; }
+  pre { margin: 0; background: #111; padding: 8px; border-radius: 6px; white-space: pre-wrap; font-size: 12px; font-family: Consolas, monospace; }
+  .copy { margin-top: 6px; padding: 4px 10px; border: 1px solid #555; background: #333; color: #fff; border-radius: 4px; cursor: pointer; font: inherit; }
+  .copy:disabled { opacity: .5; cursor: not-allowed; }
+  .say { color: #cfd; margin-top: 6px; white-space: pre-wrap; }
+  .ai { color: #fc9; margin-top: 6px; white-space: pre-wrap; }
+  .warn { color: #fc9; font-size: 11px; margin-top: 4px; }
+  .lock { color: #9cf; font-size: 11px; margin-top: 4px; }
+  .err { color: #f88; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .hard { flex: none; padding: 2px 8px; border: 1px solid #a33; background: transparent; color: #f99; border-radius: 4px; cursor: pointer; font: inherit; font-size: 11px; }
+  .hard.on { background: #c0392b; border-color: #c0392b; color: #fff; }
+</style>
+</head>
+<body>
+  <h1>코드 따라잡기</h1>
+  <div id="server">서버 확인 중…</div>
+  <div class="tabs">
+    <button id="tabNext" class="on">다음 코드 받기</button>
+    <button id="tabExplain">코드 설명</button>
+  </div>
+  <textarea id="input" placeholder="내가 친 코드를 붙여넣거나, 자연어로 입력하세요 (예: Runnable 불러오기 할거야)"></textarea>
+  <div class="row">
+    <button id="run">찾기</button>
+    <button id="capture">현재 화면으로 찾기</button>
+  </div>
+  <p class="hint" id="hint">'현재 화면으로 찾기'는 지금 보고 있는 코랩 화면을 읽어 내 위치를 찾습니다.</p>
+  <div id="out"></div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

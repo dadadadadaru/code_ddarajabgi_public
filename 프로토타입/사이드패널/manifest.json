@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "코드 따라잡기",
+  "version": "0.4",
+  "description": "수업 중 강사 코드 다음 코드 받기 / 코드 설명 (로컬 서버 연결)",
+  "permissions": ["sidePanel", "clipboardWrite", "scripting"],
+  "host_permissions": ["https://colab.research.google.com/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "코드 따라잡기 열기" }
+}

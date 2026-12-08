@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>mock colab</title>
+<!-- 시험용: 줄번호를 켠 코랩 화면을 흉내 낸 페이지 (실제 수업 캡처가 없을 때 파이프라인 확인용) -->
+<style>
+body { margin: 0; background: #fff; font-family: "Roboto", "맑은 고딕", sans-serif; }
+.nb { padding: 24px 40px; }
+.cell { display: flex; margin: 14px 0; }
+.gut { width: 60px; font: 12px/1 monospace; color: #616161; padding-top: 12px; }
+.box { flex: 1; border: 1px solid #e0e0e0; border-radius: 6px; background: #f7f7f7; padding: 8px 0; }
+.line { display: flex; font: 15px/22px "Consolas", "D2Coding", monospace; white-space: pre; }
+.no { width: 36px; text-align: right; color: #9e9e9e; padding-right: 14px; }
+.kw { color: #7b1fa2; } .str { color: #c62828; } .cm { color: #2e7d32; } .fn { color: #1565c0; }
+.out { margin: 4px 0 0 60px; font: 14px/20px monospace; color: #212121; padding: 6px 12px; }
+</style></head><body><div class="nb" id="nb"></div>
+<script>
+const cells = (location.hash.slice(1) || 'a').split('');
+const SRC = {
+ a: { n: '24', code: [
+  '<span class="cm"># 사용자 정의 함수로 만들 때 문법!</span>',
+  '<span class="kw">def</span> <span class="fn">double</span>(x):',
+  '  <span class="kw">return</span> x * 2',
+  '',
+  'double(40)'], out: '80' },
+ b: { n: '25', code: [
+  '<span class="kw">from</span> langchain_core.runnables <span class="kw">import</span> RunnableLambda',
+  '',
+  'rl = RunnableLambda(<span class="kw">lambda</span> x:x*2)  <span class="cm">#람다식</span>',
+  'rl.invoke(40)'], out: '80' },
+ c: { n: '26', code: [
+  'df = pd.read_csv(<span class="str">"sample.csv"</span>)',
+  'df.info()'], out: "&lt;class 'pandas.core.frame.DataFrame'&gt;" },
+ d: { n: '', code: [
+  '<span class="cm"># 드라이브 마운트</span>',
+  '<span class="kw">from</span> google.colab <span class="kw">import</span> drive',
+  "drive.mount(<span class=\"str\">'/content/drive'</span>)"], out: '' },
+};
+const nb = document.getElementById('nb');
+for (const k of cells) {
+  const s = SRC[k];
+  const lines = s.code.map((c, i) => `<div class="line"><span class="no">${i + 1}</span><span style="white-space:pre">${c}</span></div>`).join('');
+  nb.insertAdjacentHTML('beforeend', `<div class="cell"><div class="gut">[${s.n || ' '}]</div><div class="box">${lines}</div></div>` +
+    (s.out ? `<div class="out">${s.out}</div>` : ''));
+}
+</script></body></html>

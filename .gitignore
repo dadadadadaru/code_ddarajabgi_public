@@ -1,0 +1,27 @@
+# 파이썬
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# 백업 파일
+*.bak*
+
+# 수집 데이터(화면 이미지·DB·설정) — 개인정보 포함 가능, 저장소에 올리지 않음
+프로토타입/server/data/
+
+# 원본 데이터·압축본
+*.zip
+*.pkl
+
+# 키·환경
+.env
+*.key
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 작업 기록(로컬 전용)
+작업내용.md
+깃올리기.bat

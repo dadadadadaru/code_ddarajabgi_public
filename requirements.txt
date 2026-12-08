@@ -1,0 +1,22 @@
+# 시제품 서버 (프로토타입/server)
+fastapi
+uvicorn
+mss
+numpy
+scipy
+pillow
+opencv-python
+paddleocr
+paddlepaddle        # GPU 사용 시 paddlepaddle-gpu
+pytesseract         # ocr_engine = tesseract 일 때만 (Tesseract-OCR 별도 설치)
+langchain-core
+langchain-google-genai
+langchain-anthropic # llm_provider = anthropic 일 때만
+
+# 강의리뷰 분석 노트북
+pandas
+matplotlib
+scikit-learn
+kiwipiepy
+pyLDAvis
+openpyxl

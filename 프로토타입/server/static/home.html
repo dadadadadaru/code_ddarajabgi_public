@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코드 따라잡기</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --line:#dde1e6; --ink:#1d2330; --muted:#6b7280; --blue:#2f5bd3; --bluebg:#eaf0fd;
+          --warn:#b45309; --warnbg:#fff4e0; --ok:#15803d; --okbg:#e3f4e8; --bad:#b91c1c; --badbg:#fdecec; --code:#f3f5f8; }
+  * { box-sizing: border-box; }
+  body { font-family: "맑은 고딕", sans-serif; margin: 0; background: var(--bg); color: var(--ink); font-size: 14px; }
+  header { padding: 12px 20px; background: #1d2330; color: #fff; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0 12px 0 0; }
+  header select { font: inherit; padding: 3px 6px; border-radius: 6px; }
+  nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  nav button { background: transparent; color: #c9d1e0; border: none; padding: 6px 12px; border-radius: 7px; font: inherit; cursor: pointer; }
+  nav button.on { background: #2f5bd3; color: #fff; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #2b3345; }
+  .pill.ok { background: var(--ok); } .pill.bad { background: var(--bad); }
+  main { padding: 16px 20px; max-width: 1200px; margin: 0 auto; }
+  .page { display: none; } .page.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 860px) { .grid3, .split { grid-template-columns: 1fr; } }
+  .big { cursor: pointer; } .big:hover { border-color: var(--blue); }
+  .big h3 { margin: 6px 0 2px; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 7px; cursor: pointer; }
+  button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  button:disabled { opacity: .55; cursor: default; }
+  textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 7px; }
+  textarea.mono, pre { font-family: Consolas, "D2Coding", monospace; font-size: 13px; }
+  pre { background: var(--code); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; margin: 6px 0; line-height: 1.5; }
+  pre.hide { filter: blur(6px); user-select: none; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .chip.on { background: var(--bluebg); color: var(--blue); border-color: var(--bluebg); }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #eef1f5; margin-left: 4px; white-space: nowrap; }
+  .tag.db { background: var(--bluebg); color: var(--blue); } .tag.warn { background: var(--warnbg); color: var(--warn); }
+  .tag.ai { background: #f1effc; color: #5b45b3; } .tag.say { background: var(--okbg); color: var(--ok); }
+  .tag.hard { background: var(--badbg); color: var(--bad); font-weight: bold; }
+  .tag.imp { background: #fff3c4; color: #8a6400; font-weight: bold; }
+  .card.flash { box-shadow: 0 0 0 3px var(--blue); transition: box-shadow .3s; }
+  #rbody .card { scroll-margin-top: 12px; }
+  .rtext { background: #fafafc; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; margin: 6px 0; }
+  #p-review .split > .card:first-child { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  button.hard { border-color: #f3b4b4; color: var(--bad); } button.hard.on { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .flow div { padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .flow div:hover { background: #f1f3f6; } .flow div.on { background: var(--bluebg); color: var(--blue); font-weight: bold; }
+  .flow div.chk { color: var(--muted); }
+  .list div { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  .list div:hover { background: #f1f3f6; } .list div.on { background: var(--bluebg); color: var(--blue); font-weight: bold; }
+  .res { border-radius: 8px; padding: 10px 12px; margin-top: 8px; white-space: pre-wrap; }
+  .res.ok { background: var(--okbg); color: var(--ok); } .res.bad { background: var(--badbg); color: var(--bad); } .res.hold { background: var(--warnbg); color: var(--warn); }
+  .paste { border: 1px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; color: var(--muted); }
+  .paste img { max-width: 100%; max-height: 180px; margin-top: 6px; }
+  .expl { background: #fafafc; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>코드 따라잡기</h1>
+  <label>수업 날짜 <select id="day"></select></label>
+  <span id="srv" class="pill">서버 확인 중</span>
+  <nav>
+    <button data-page="home" class="on">홈</button>
+    <button data-page="follow">코드 따라가기</button>
+    <button data-page="review">복습 교보재</button>
+    <button data-page="quiz">데일리 퀴즈</button>
+  </nav>
+</header>
+<main>
+  <!-- ── 홈 ──────────────────────────────────────────── -->
+  <section class="page on" id="p-home">
+    <p style="font-size:15px;font-weight:bold;margin:4px 0 12px">무엇을 할까요?</p>
+    <div class="grid3">
+      <div class="card big" data-go="follow"><div style="font-size:22px">▶</div><h3>코드 따라가기</h3>
+        <div class="muted">수업 중 · 놓친 곳에서 다음 코드 받기</div><p id="h-follow" class="muted"></p></div>
+      <div class="card big" data-go="review"><div style="font-size:22px">📖</div><h3>복습 교보재</h3>
+        <div class="muted">하루 한 편 · 과목 전체</div><p id="h-review" class="muted"></p></div>
+      <div class="card big" data-go="quiz"><div style="font-size:22px">✏️</div><h3>데일리 퀴즈</h3>
+        <div class="muted">객관식 · 서술 · 손코딩</div><p id="h-quiz" class="muted"></p></div>
+    </div>
+    <p class="muted">시제품: 세 탭 모두 언제든 열 수 있습니다. 교보재·퀴즈의 코드는 수업 중 모은 강사 코드 원본이고, 설명·문제 문장만 AI가 씁니다.</p>
+  </section>
+
+  <!-- ── 코드 따라가기 ─────────────────────────────────── -->
+  <section class="page" id="p-follow">
+    <div class="split">
+      <div class="card">
+        <h2 id="flowTitle">수업 흐름</h2>
+        <div class="muted" style="margin-bottom:6px">셀을 누르면 그 셀과 다음 코드를 보여 줍니다</div>
+        <div id="flow" class="flow"></div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>내 위치 찾기</h2>
+          <div class="row">
+            <span class="chip on" data-mode="code">내 코드 붙여넣기</span>
+            <span class="chip" data-mode="text">문장으로</span>
+            <span class="chip" data-mode="image">화면 캡처 붙여넣기</span>
+          </div>
+          <textarea id="q" rows="4" class="mono" placeholder="내가 친 코드를 붙여넣으세요"></textarea>
+          <div id="pastebox" class="paste" style="display:none" tabindex="0">코랩 화면을 캡처(Win+Shift+S)한 뒤 여기를 누르고 Ctrl+V<div id="pasteimg"></div></div>
+          <div class="row"><button class="primary" id="find">찾기</button><span class="muted">크롬 사이드 패널에서는 [현재 화면으로 찾기]로 바로 캡처할 수 있어요</span></div>
+        </div>
+        <div id="found"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 복습 교보재 ───────────────────────────────────── -->
+  <section class="page" id="p-review">
+    <div class="split">
+      <div class="card">
+        <h2>편 목록</h2>
+        <div id="rlist" class="list"></div>
+        <div class="row"><button id="rall">과목 전체 교보재</button></div>
+        <div id="rflowCard" hidden style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
+          <h2 id="rflowTitle">수업 흐름</h2>
+          <div class="muted" style="margin-bottom:6px">이 편의 강사 코드 · 누르면 오른쪽 교보재의 그 코드로 이동합니다</div>
+          <div id="rflow" class="flow"></div>
+        </div>
+      </div>
+      <div id="rbody"></div>
+    </div>
+  </section>
+
+  <!-- ── 데일리 퀴즈 ───────────────────────────────────── -->
+  <section class="page" id="p-quiz">
+    <div id="qbody"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const api = (path, body) => fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined).then((r) => r.json());
+const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+let DAY = '', lesson = null, mode = 'code', pastedImage = null;
+
+// ── 탭 이동 ──────────────────────────────────────────────
+function go(page) {
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.page === page));
+  document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.id === 'p-' + page));
+  if (page === 'follow') loadLesson();
+  if (page === 'review') loadReviewList();
+  if (page === 'quiz') loadQuiz();
+}
+document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => go(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach((c) => (c.onclick = () => go(c.dataset.go)));
+
+// ── 서버·날짜 ────────────────────────────────────────────
+async function loadDays() {
+  try {
+    const s = await api('/api/status');
+    $('srv').textContent = '서버 연결됨' + (s.capturing ? ' · 수집 중' : ''); $('srv').className = 'pill ok';
+  } catch (e) { $('srv').textContent = '서버 연결 안 됨'; $('srv').className = 'pill bad'; return; }
+  const days = await api('/api/days');
+  const sel = $('day'), keep = sel.value;
+  sel.innerHTML = days.map((d) => `<option value="${d.day}">${d.day} (${d.cells}셀)</option>`).join('') || '<option value="">수집된 수업 없음</option>';
+  if (keep && days.some((d) => d.day === keep)) sel.value = keep;
+  DAY = sel.value;
+  const d = days.find((x) => x.day === DAY);
+  $('h-follow').textContent = d ? `강사 코드 ${d.cells}셀 모임` : '아직 모인 코드 없음';
+  $('h-review').textContent = d ? (d.review ? '교보재 있음' : '아직 안 만듦 — 탭에서 만들기') : '';
+  $('h-quiz').textContent = d ? (d.quiz ? '퀴즈 있음' : '아직 안 만듦 — 탭에서 만들기') : '';
+}
+$('day').onchange = () => { DAY = $('day').value; lesson = null; const on = document.querySelector('nav button.on').dataset.page; loadDays().then(() => go(on)); };
+
+// ── 코드 따라가기 ─────────────────────────────────────────
+// 수업 흐름 (코드 따라가기 · 복습 교보재 둘 다) — 제목 = [새 수업 시작] 때 넣은 수업 이름 (10-12)
+//   그날 수업이 여럿이면 제목에 모두 적고 목록 안에도 수업 이름 구분선
+function flowTitle(cells) {
+  const names = [...new Set(cells.map((c) => c.class_name).filter(Boolean))];
+  return names.length ? names.join(' · ') : '수업 흐름';
+}
+function flowHtml(cells) {
+  const many = new Set(cells.map((c) => c.class_id)).size > 1;
+  return cells.map((c, i) =>
+    (many && c.class_name && (i === 0 || cells[i - 1].class_id !== c.class_id) ? `<p class="muted" style="margin:10px 0 4px"><b>📘 ${esc(c.class_name)}</b></p>` : '') +
+    `<div data-id="${c.id}" class="${c.kind === '확인용' ? 'chk' : ''}">${i + 1} · ${esc(c.title)}${c.hard ? '<span class="tag hard">어려워요</span>' : ''}${c.review ? '<span class="tag warn">검수 필요</span>' : ''}${c.kind === '확인용' ? '<span class="tag">값 확인</span>' : ''}${c.kind === '텍스트' ? '<span class="tag">텍스트</span>' : ''}</div>`).join('')
+    || '<div class="muted">이 날짜에 모인 강사 코드가 없습니다.</div>';
+}
+function renderFlow() {
+  const on = document.querySelector('#flow div.on');
+  $('flowTitle').textContent = flowTitle(lesson.cells);
+  $('flow').innerHTML = flowHtml(lesson.cells);
+  if (on) document.querySelectorAll('#flow div[data-id]').forEach((d) => d.classList.toggle('on', d.dataset.id === on.dataset.id));
+  $('flow').querySelectorAll('div[data-id]').forEach((d) => (d.onclick = () => pick(+d.dataset.id)));
+}
+async function loadLesson() {
+  if (!DAY) return;
+  lesson = await api('/api/lesson?day=' + encodeURIComponent(DAY));
+  renderFlow();
+}
+function pick(id) {                                        // 흐름에서 셀 선택 → 그 셀 + 다음 코드 (값 확인 셀은 건너뜀)
+  const cells = lesson.cells, k = cells.findIndex((c) => c.id === id);
+  if (k < 0) return;
+  document.querySelectorAll('#flow div[data-id]').forEach((d) => d.classList.toggle('on', +d.dataset.id === id));
+  const next = cells.slice(k + 1).find((c) => c.kind !== '확인용' && c.class_id === cells[k].class_id);   // 같은 수업 안에서만
+  showFound({ found: cells[k], next, locked: next && next.position === lesson.newest_position });
+}
+document.querySelectorAll('[data-mode]').forEach((c) => (c.onclick = () => {
+  mode = c.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === c));
+  $('q').style.display = mode === 'image' ? 'none' : '';
+  $('pastebox').style.display = mode === 'image' ? '' : 'none';
+  $('q').placeholder = mode === 'code' ? '내가 친 코드를 붙여넣으세요' : '예: 선형 회귀 모델 만드는 코드 다음';
+}));
+$('pastebox').addEventListener('paste', (e) => {           // 캡처 이미지 붙여넣기
+  const item = [...e.clipboardData.items].find((i) => i.type.startsWith('image/'));
+  if (!item) return;
+  const fr = new FileReader();
+  fr.onload = () => { pastedImage = fr.result; $('pasteimg').innerHTML = `<img src="${pastedImage}">`; };
+  fr.readAsDataURL(item.getAsFile());
+});
+$('find').onclick = async () => {
+  $('found').innerHTML = '<div class="card muted">찾는 중…</div>';
+  const body = mode === 'image' ? { mode: 'image', image: pastedImage } : { mode, text: $('q').value };
+  if (mode === 'image' && !pastedImage) { $('found').innerHTML = '<div class="card">먼저 화면 캡처를 붙여넣으세요.</div>'; return; }
+  const r = await api('/api/find', body);
+  showFound(r);
+  if (r.found) document.querySelectorAll('#flow div').forEach((d) => d.classList.toggle('on', +d.dataset.id === r.found.id));
+};
+function cellCard(label, c, copy, locked) {
+  const lock = copy && locked;
+  const text = c.kind === '텍스트';                          // 강사 텍스트 셀(마크다운) — 코드 셀이 아님
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="muted">${label} · 셀 #${c.id} <span class="tag db">${text ? '강사 텍스트 셀 원본' : '강사 코드 원본'}</span>${c.review ? '<span class="tag warn">자동 인식 불확실 — 강사 화면과 비교</span>' : ''}</div>
+    ${text ? '' : `<button data-hard="${c.id}" class="hard${c.hard ? ' on' : ''}" style="flex:none" title="${c.hard ? '다시 누르면 취소' : '체크하면 이 코드가 데일리 퀴즈에 나와요'}">${c.hard ? '✔ 어려워요' : '어려워요'}</button>`}</div>
+    <b>${esc(c.title)}</b>${text ? '<div class="muted">📝 텍스트 셀입니다 — 코랩에서 [+ 텍스트]로 텍스트 셀을 만든 뒤 붙여넣으세요 (코드 셀에 붙이면 실행 오류)</div>' : ''}<pre>${esc(c.code)}</pre>
+    <div class="row">${copy ? `<button data-copy="${c.id}" ${lock ? 'disabled' : ''}>${lock ? '강사가 다음 셀로 넘어가면 복사할 수 있어요' : '복사'}</button>` : ''}
+      ${text ? '' : `<button data-explain="${c.id}">코드 설명</button>`}</div><div id="ex-${c.id}"></div></div>`;
+}
+let shown = {};
+function showFound(r) {
+  if (r.error) { $('found').innerHTML = `<div class="card">${esc(r.error)}</div>`; return; }
+  shown = { [r.found.id]: r.found };
+  let h = cellCard('여기까지 하셨죠?', r.found, false, false);
+  if (r.next) { shown[r.next.id] = r.next; h += cellCard('다음 코드', r.next, true, r.locked); }
+  else h += '<div class="card muted">아직 다음 코드가 없어요. 강사가 다음 셀을 치면 여기서 받을 수 있어요.</div>';
+  if (r.others && r.others.length) h += `<div class="muted">다른 후보: ${r.others.map((c) => '#' + c.id + ' ' + esc(c.title)).join(' / ')}</div>`;
+  $('found').innerHTML = h;
+  $('found').querySelectorAll('[data-copy]').forEach((b) => (b.onclick = async () => {
+    const c = shown[b.dataset.copy];
+    await navigator.clipboard.writeText(c.code); b.textContent = c.kind === '텍스트' ? '복사됨 — 코랩 텍스트 셀에 붙여넣기(Ctrl+V)' : '복사됨 — 코랩에 붙여넣기(Ctrl+V)';
+  }));
+  $('found').querySelectorAll('[data-explain]').forEach((b) => (b.onclick = () => explainInto(shown[b.dataset.explain], 'ex-' + b.dataset.explain)));
+  $('found').querySelectorAll('[data-hard]').forEach((b) => (b.onclick = async () => {   // [어려워요] 체크/취소 (10-12)
+    const c = shown[b.dataset.hard];
+    const r = await api('/api/hard', { cell_id: c.id, on: !c.hard });
+    if (r.error) { b.textContent = '저장 실패: ' + r.error; return; }
+    c.hard = r.hard;
+    b.classList.toggle('on', c.hard);
+    b.textContent = c.hard ? '✔ 어려워요' : '어려워요';
+    b.title = c.hard ? '다시 누르면 취소' : '체크하면 이 코드가 데일리 퀴즈에 나와요';
+    const lc = lesson && lesson.cells.find((x) => x.id === c.id);
+    if (lc) { lc.hard = c.hard; renderFlow(); }
+  }));
+}
+async function explainInto(cell, target) {
+  $(target).innerHTML = '<div class="expl muted">설명을 만드는 중…</div>';
+  const r = await api('/api/explain', { code: cell.code });
+  const tag = r.source === '강사 설명' ? '<span class="tag say">강사 설명</span>' : r.source === 'AI 설명' ? '<span class="tag ai">AI 설명</span>' : '';
+  $(target).innerHTML = `<div class="expl">${tag} ${esc(r.text)}</div>`;
+}
+
+// ── 복습 교보재 ──────────────────────────────────────────
+async function loadReviewList() {
+  const days = await api('/api/days');
+  $('rlist').innerHTML = days.map((d) => `<div data-day="${d.day}" class="${d.day === DAY ? 'on' : ''}">${d.day}${d.review ? '' : ' <span class="muted">(안 만듦)</span>'}</div>`).join('')
+    || '<div class="muted">수집된 수업이 없습니다.</div>';
+  $('rlist').querySelectorAll('[data-day]').forEach((d) => (d.onclick = () => { $('day').value = d.dataset.day; $('day').onchange(); }));
+  await loadReviewFlow();
+  showReview(await api('/api/review?day=' + encodeURIComponent(DAY)));
+}
+let reviewLesson = null;                                  // 이 편의 수업 흐름 셀 (교보재를 아직 안 만들었을 때 카드로도 씀)
+async function loadReviewFlow() {                         // 편 목록 아래: 이 편(날짜)의 수업 흐름 (10-12)
+  if (!DAY) { $('rflowCard').hidden = true; return; }
+  const ls = await api('/api/lesson?day=' + encodeURIComponent(DAY));
+  reviewLesson = ls;
+  $('rflowCard').hidden = false;
+  $('rflowTitle').textContent = flowTitle(ls.cells);
+  $('rflow').innerHTML = flowHtml(ls.cells);
+  $('rflow').querySelectorAll('div[data-id]').forEach((d) => (d.onclick = () => {   // (10-13) 교보재 안의 그 셀 카드로 스크롤
+    $('rflow').querySelectorAll('div[data-id]').forEach((x) => x.classList.toggle('on', x === d));
+    const el = $('rcard-' + d.dataset.id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1600);
+  }));
+}
+// 교보재 카드 하나 (10-13: 중요 코드만이 아니라 그 편의 모든 셀 — 중요 코드는 '중요 코드' 태그·자주 쓰임 점수)
+function reviewCard(day, it, k, n) {
+  const text = it.kind === '텍스트';
+  const tags = (it.important ? '<span class="tag imp">중요 코드</span>' : '') +
+    (it.important && it.score != null ? `<span class="tag" title="이 셀 속 코드가 이전 수업부터 얼마나 자주 쓰였는지">자주 쓰임 ${it.score}</span>` : '') +
+    (it.hard ? '<span class="tag hard">어려워요</span>' : '') + (it.review ? '<span class="tag warn">자동 인식 불확실</span>' : '') +
+    (it.kind === '확인용' ? '<span class="tag">값 확인</span>' : '') + (text ? '<span class="tag">텍스트</span>' : '');
+  const head = `<div class="muted">${k + 1}/${n} <span class="tag db">${text ? '강사 텍스트 셀 원본' : '강사 코드 원본'}</span>${tags}</div><b>${esc(it.title)}</b>`;
+  if (text) return `<div class="card" id="rcard-${it.id}">${head}<div class="rtext">${esc(it.code)}</div></div>`;
+  return `<div class="card" id="rcard-${it.id}">${head}<pre id="rc-${day}-${k}">${esc(it.code)}</pre>
+      ${it.say ? `<div class="expl"><span class="tag say">강사 설명</span> ${esc(it.say)}</div>` : it.explain ? `<div class="expl"><span class="tag ai">AI 설명</span> ${esc(it.explain)}</div>` : ''}
+      <div class="row"><button data-hide="rc-${day}-${k}">코드 가리고 따라쓰기</button></div>
+      <textarea class="mono" rows="3" id="rt-${day}-${k}" style="display:none" placeholder="코드를 떠올려 직접 써 보세요. 다 쓰면 [코드 보기]로 비교"></textarea></div>`;
+}
+function showReview(rv, all) {
+  if (!rv) {
+    const cs = (reviewLesson && reviewLesson.day === DAY) ? reviewLesson.cells : [];
+    $('rbody').innerHTML = `<div class="card"><h2>${DAY} 교보재</h2><p class="muted">아직 만들지 않았습니다. 그날 모은 강사 코드에서 핵심·자주 쓰는 코드를 고르고, 모든 코드에 설명을 붙여 한 편으로 만듭니다.</p>
+      <button class="primary" id="rmake">교보재 만들기</button></div>` + cs.map((c, k) => reviewCard(DAY, c, k, cs.length)).join('');
+    $('rmake').onclick = () => makeReview(false);
+    bindHide();
+    return;
+  }
+  if (rv.error) { $('rbody').innerHTML = `<div class="card">${esc(rv.error)}</div>`; return; }
+  const items = rv.items.map((it, k) => reviewCard(rv.day, it, k, rv.items.length)).join('');
+  const head = `<div class="card"><h2>${rv.day} 복습 교보재 ${rv.by === 'llm' ? '' : '<span class="tag">규칙으로 만듦 (AI 설명 없음)</span>'}</h2>
+      <p>${esc(rv.summary)}</p><div class="muted">이 편의 셀 ${rv.items.length}개 · 그중 중요 코드 ${rv.n_important ?? 0}개${rv.items.some((i) => !i.important && i.kind !== '텍스트' && !i.explain) ? ' · 설명이 없는 코드는 [다시 만들기]를 누르면 생겨요' : ''}</div>
+      ${all ? '' : '<div class="row"><button id="rre">다시 만들기</button></div>'}</div>`;
+  if (all) return head + items;
+  $('rbody').innerHTML = head + items;
+  if ($('rre')) $('rre').onclick = () => makeReview(true);
+  bindHide();
+}
+function bindHide() {
+  document.querySelectorAll('[data-hide]').forEach((b) => (b.onclick = () => {   // 따라쓰기 연습: 코드 가리기/보기 (채점 없음)
+    const pre = $(b.dataset.hide), ta = $(b.dataset.hide.replace('rc-', 'rt-'));
+    const hidden = pre.classList.toggle('hide');
+    ta.style.display = hidden ? '' : 'none';
+    b.textContent = hidden ? '코드 보기' : '코드 가리고 따라쓰기';
+  }));
+}
+async function makeReview(rebuild) {
+  $('rbody').innerHTML = '<div class="card muted">교보재를 만드는 중… (AI 사용 시 수십 초)</div>';
+  showReview(await api('/api/review', { day: DAY, rebuild }));
+  loadDays();
+}
+$('rall').onclick = async () => {
+  const all = await api('/api/reviews');
+  $('rbody').innerHTML = all.length ? `<div class="card"><h2>과목 전체 교보재 (${all.length}편)</h2></div>` + all.map((r) => showReview(r, true)).join('')
+    : '<div class="card muted">아직 만든 교보재가 없습니다.</div>';
+  bindHide();
+};
+
+// ── 데일리 퀴즈 ──────────────────────────────────────────
+const TYPE = { choice: '코드 → 기능 (객관식)', explain: '코드 → 기능 (서술)', write: '기능 → 손코딩' };
+async function loadQuiz() {
+  if (!DAY) { $('qbody').innerHTML = '<div class="card muted">수집된 수업이 없습니다.</div>'; return; }
+  const q = await api('/api/quiz?day=' + encodeURIComponent(DAY));
+  if (!q) {
+    $('qbody').innerHTML = `<div class="card"><h2>${DAY} 데일리 퀴즈</h2><p class="muted">그날 교보재의 중요 코드로 6문항(객관식·서술·손코딩 각 2)을 만듭니다. <b>'어려워요'로 체크한 코드도 꼭 넣습니다.</b> 교보재가 없으면 먼저 만듭니다.</p>
+      <button class="primary" id="qmake">퀴즈 만들기</button></div>`;
+    $('qmake').onclick = () => makeQuiz(false);
+    return;
+  }
+  showQuiz(q);
+}
+async function makeQuiz(rebuild) {
+  $('qbody').innerHTML = '<div class="card muted">퀴즈를 만드는 중… (AI 사용 시 수십 초)</div>';
+  const q = await api('/api/quiz', { day: DAY, rebuild });
+  if (q.error) { $('qbody').innerHTML = `<div class="card">${esc(q.error)}</div>`; return; }
+  showQuiz(q); loadDays();
+}
+function showQuiz(q) {
+  $('qbody').innerHTML = `<div class="card"><h2>${q.day} 데일리 퀴즈 · ${q.questions.length}문항 ${q.by === 'llm' ? '' : '<span class="tag">규칙으로 만듦</span>'}</h2>
+    <div class="muted">점수는 없습니다. 틀리면 내 답과 정답이 어떻게 다른지 알려 줘요. 손코딩은 기능이 같으면 정답입니다.</div>
+    <div class="row"><button id="qre">새로 만들기</button></div></div>` +
+    q.questions.map((it) => `<div class="card" id="qq-${it.index}">
+      <div class="muted">${it.index + 1}. ${TYPE[it.type]}${it.hard ? '<span class="tag hard">어려워요</span>' : ''}</div>
+      ${it.code ? `<pre>${esc(it.code)}</pre>` : ''}<p><b>${esc(it.question)}</b></p>
+      ${it.type === 'choice' ? it.choices.map((c, k) => `<label style="display:block;margin:4px 0"><input type="radio" name="qc-${it.index}" value="${k}"> ${esc(c)}</label>`).join('')
+        : `<textarea rows="3" id="qa-${it.index}" class="${it.type === 'write' ? 'mono' : ''}" placeholder="${it.type === 'write' ? '코드를 직접 쓰세요' : '한두 문장으로 쓰세요'}"></textarea>`}
+      <div class="row"><button class="primary" data-grade="${it.index}" data-type="${it.type}">확인</button></div><div id="qr-${it.index}"></div></div>`).join('');
+  $('qre').onclick = () => { if (confirm('퀴즈를 새로 만들까요?')) makeQuiz(true); };
+  document.querySelectorAll('[data-grade]').forEach((b) => (b.onclick = async () => {
+    const k = +b.dataset.grade, t = b.dataset.type;
+    const answer = t === 'choice' ? (document.querySelector(`input[name="qc-${k}"]:checked`) || {}).value : $('qa-' + k).value;
+    if (answer === undefined || answer === '') { $('qr-' + k).innerHTML = '<div class="res hold">답을 먼저 입력하세요.</div>'; return; }
+    $('qr-' + k).innerHTML = '<div class="res hold">확인 중…</div>';
+    const r = await api('/api/quiz/grade', { day: DAY, index: k, answer });
+    if (r.error) { $('qr-' + k).innerHTML = `<div class="res hold">${esc(r.error)}</div>`; return; }
+    const cls = r.correct === true ? 'ok' : r.correct === false ? 'bad' : 'hold';
+    const head = r.correct === true ? '정답' : r.correct === false ? '다시 볼까요' : '판단 보류';
+    const ans = (r.answer_text && r.correct !== true ? `<div class="expl">정답: ${esc(r.answer_text)}</div>` : '') +
+      (r.answer_code ? `<div class="muted" style="margin-top:6px">강사 코드</div><pre>${esc(r.answer_code)}</pre>` : '') +
+      (r.model_answer ? `<div class="expl">모범 답: ${esc(r.model_answer)}</div>` : '');
+    const hide = ans && r.correct !== true;                   // 정답이면 바로, 아니면 [정답 보기]를 눌러야 보임 (스스로 다시 생각해 보게)
+    $('qr-' + k).innerHTML = `<div class="res ${cls}" style="display:flex;gap:8px;align-items:flex-start">` +
+      `<div style="flex:1"><b>${head}</b>${r.explanation ? ' — ' + esc(r.explanation) : ''}</div>` +
+      (hide ? `<button data-reveal="${k}" style="flex:none">정답 보기</button>` : '') + `</div>` +
+      `<div id="qans-${k}"${hide ? ' hidden' : ''}>${ans}</div>`;
+    const rb = $('qr-' + k).querySelector('[data-reveal]');
+    if (rb) rb.onclick = () => { $('qans-' + k).hidden = false; rb.remove(); };
+  }));
+}
+
+loadDays();
+setInterval(() => { if (document.querySelector('nav button.on').dataset.page === 'home') loadDays(); }, 10000);
+</script>
+</body>
+</html>
